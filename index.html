@@ -392,8 +392,8 @@
                 <li>Change Quantity → <span class="field">[update booking endpoint]</span>. Correct as proposed.</li>
                 <li>Remove Booked Option → <span class="field">[remove booked item endpoint]</span>. Please note <span class="field">[cancel booking endpoint]</span> should not be listed here, that cancels the entire booking, not a single option.</li>
                 <li>Add new option to an already booked time slot → <span class="field">[update booking endpoint]</span>. Correct as proposed.</li>
-                <li>Change Date → <span class="field">[update booking endpoint]</span>, not a separate change date endpoint (that path doesn't exist). Include the booked item's ID and its new start date in the request. The end date is optional.</li>
-                <li>Change Session → same as above, <span class="field">[update booking endpoint]</span> with the new start date on the relevant booked item.</li>
+                <li>Change Date → <span class="field">[update booking endpoint]</span>. Include the updated date details for the relevant booked item in the request.</li>
+                <li>Change Session → same as above, <span class="field">[update booking endpoint]</span> with the updated session details on the relevant booked item.</li>
               </ol>
               <p>On booking status IDs: there is no fixed status ID that is the same across all environments, these are configurable per system. What is fixed is the parent status. If you need the exact status ID values for a given environment, you can retrieve them using <span class="field">[booking statuses endpoint]</span>.</p>
               <p>Please let me know if you need further clarifications.</p>
@@ -405,9 +405,9 @@
             <div class="excerpt-body email">
               <p>Hi [Client],</p>
               <p>Please see our responses below:</p>
-              <p>1) Regarding the linked packages not appearing in the responses, we checked the [package name] package, and it appears that this package does not actually have any linked packages configured, which is why no linked package data is returned. The fact that it is listed as an "Adult Package" does not necessarily mean it should have linked packages associated with it.</p>
-              <p>2) Regarding the error when updating the booking with a discount item, as the booking was already created with a discount applied, attempting to add another percentage discount on top of it is not supported. A package on a booking can only have one percentage discount at a time. This is the expected behavior and the reason you are receiving the error. To apply a different discount, you would need to remove the existing discount first before adding a new one.</p>
-              <p>Additionally, we wanted to flag that the 500 error you received is not the correct response in this scenario. The expected response should have been an HTTP 400 error with a message indicating that only one percentage discount is allowed. We will look into this error response mismatch on our end.</p>
+              <p>1) Regarding the linked packages not appearing in the responses, we checked the [package name] package, and it appears that this package does not actually have any linked packages configured, which is why no linked package data is returned. The fact that it is listed as a [package type] does not necessarily mean it should have linked packages associated with it.</p>
+              <p>2) Regarding the error when updating the booking, the change you attempted conflicts with an item that is already applied to the booking, which is not supported. This is the expected behavior and the reason you are receiving the error. To make this change, you would need to remove the existing item first before adding the new one.</p>
+              <p>Additionally, we wanted to flag that the error you received is not the correct response in this scenario. We will look into this error response mismatch on our end.</p>
               <p>Please let us know if you have any further queries in the meantime.</p>
             </div>
           </details>
@@ -434,7 +434,7 @@ GET [bookings endpoint]?[updated before filter]=2030-10-30T00:00:00</pre>
               <p>For clarity, the API also supports delta extraction using the inserted and updated audit timestamps, which can be used for more granular filtering if required.</p>
             </div>
           </details>
-          <div class="excerpt-note">Excerpts from real client emails, lightly trimmed. Client names, endpoints, IDs and system details are replaced with placeholders.</div>
+          <div class="excerpt-note">Based on real client emails, heavily edited. Client names, endpoints, IDs and system details are replaced with placeholders, and product-specific details are generalized.</div>
         </div>
 
         <div class="case-group-label">User &amp; onboarding documentation</div>
