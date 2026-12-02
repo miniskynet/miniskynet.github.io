@@ -82,6 +82,56 @@
   }
   onScroll();
 
+  /* ---------- Tutorial videos ---------- */
+  /* Each slot holds a YouTube link in data-video. Empty slots are removed, and the
+     card is only shown once at least one slot has a link. Videos load on click. */
+  var videoCard = document.getElementById("tutorial-videos");
+  if (videoCard) {
+    var videoId = function (link) {
+      link = (link || "").trim();
+      if (/^[\w-]{11}$/.test(link)) return link;
+      var m = link.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+      return m ? m[1] : null;
+    };
+    var shown = 0;
+    videoCard.querySelectorAll("li[data-video]").forEach(function (slot) {
+      var id = videoId(slot.getAttribute("data-video"));
+      if (!id) { slot.remove(); return; }
+      shown++;
+      var title = slot.getAttribute("data-title") || "Tutorial video";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tv-frame";
+      btn.setAttribute("aria-label", "Play video: " + title);
+      var img = document.createElement("img");
+      img.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+      img.alt = "";
+      img.loading = "lazy";
+      var play = document.createElement("span");
+      play.className = "tv-play";
+      play.setAttribute("aria-hidden", "true");
+      btn.appendChild(img);
+      btn.appendChild(play);
+      btn.addEventListener("click", function () {
+        var frame = document.createElement("div");
+        frame.className = "tv-frame";
+        var iframe = document.createElement("iframe");
+        iframe.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+        iframe.title = title;
+        iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        iframe.allowFullscreen = true;
+        frame.appendChild(iframe);
+        btn.replaceWith(frame);
+      });
+      var caption = document.createElement("div");
+      caption.className = "tv-title";
+      caption.textContent = title;
+      slot.appendChild(btn);
+      slot.appendChild(caption);
+    });
+    if (shown) videoCard.hidden = false;
+  }
+
   /* ---------- Reveal on scroll ---------- */
   var revealTargets = document.querySelectorAll(
     "main > section:not(.hero), .stats, .case-card, .role, .tool-group"

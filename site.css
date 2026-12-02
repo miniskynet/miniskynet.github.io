@@ -757,6 +757,37 @@ main > .stats + section { margin-top: clamp(76px, 8vw, 108px); }
 }
 .excerpt-note::before { content: "\24D8"; font-size: .95rem; line-height: 1.3; }
 
+/* Tutorial videos (card stays hidden until at least one link is filled in) */
+.tutorial-videos {
+  list-style: none; padding: 0; margin: 20px 0 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
+}
+.tutorial-videos li { margin: 0; min-width: 0; }
+.tv-frame {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 9;
+  overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--code-bg); cursor: pointer;
+}
+.tv-frame img, .tv-frame iframe {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover;
+}
+.tv-play {
+  position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px;
+  border-radius: 50%; background: rgba(0, 0, 0, .62);
+  transition: background .2s ease, transform .2s var(--ease);
+}
+.tv-play::after {
+  content: ""; position: absolute; left: 23px; top: 18px;
+  border-style: solid; border-width: 11px 0 11px 18px;
+  border-color: transparent transparent transparent #fff;
+}
+.tv-frame:hover .tv-play, .tv-frame:focus-visible .tv-play { background: var(--accent); transform: scale(1.06); }
+.tv-frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tv-title { margin-top: 8px; font-size: .9rem; font-weight: 500; color: var(--ink); }
+@media (max-width: 650px) {
+  .tutorial-videos { grid-template-columns: minmax(0, 1fr); }
+}
+
 .excerpt-screenshot {
   margin-top: 16px; overflow: hidden;
   border: 1px solid var(--line); border-radius: 10px; background: #fff;
