@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page not found - Desira Wijesundara</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2315171C'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' fill='%23F6F4EF' text-anchor='middle'%3EDW%3C/text%3E%3Ccircle cx='50' cy='14' r='5' fill='%23F0875F'/%3E%3C/svg%3E">
+<script>
+  (function () {
+    var r = document.documentElement;
+    r.classList.add("js");
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") r.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<!-- Absolute paths: GitHub Pages serves this page at whatever URL was missing. -->
+<link rel="stylesheet" href="/site.css">
+<style>
+  .not-found { max-width: 640px; margin: 0 auto; padding: 18vh 24px 12vh; }
+  .not-found .request { font-family: "Geist Mono", ui-monospace, monospace; font-size: 14px; opacity: .7; margin: 0 0 18px; overflow-wrap: anywhere; }
+  .not-found h1 { margin: 0 0 16px; }
+  .not-found p.lead { margin: 0 0 28px; }
+  .not-found .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>
+</head>
+<body>
+<header class="site-nav">
+  <div class="site-nav-inner">
+    <a class="brand" href="/" aria-label="Desira Wijesundara home">
+      <span class="brand-mark" aria-hidden="true">DW</span>
+      <span class="brand-name">Desira Wijesundara</span>
+    </a>
+    <nav class="nav-links" aria-label="Portfolio sections">
+      <a href="/">Technical</a>
+      <a href="/photography/">Photo &amp; Video</a>
+      <a href="https://linkedin.com/in/desira-wijesundara" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+      </button>
+      <a class="btn btn-sm primary" href="/Desira_Wijesundara_Resume.pdf" target="_blank" rel="noopener">Résumé <span class="arrow down" aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+</header>
+<main class="not-found" id="main">
+  <p class="request"><span id="request-path">GET /</span> → 404 Not Found</p>
+  <h1>This page doesn't exist.</h1>
+  <p class="lead">The link may be old or mistyped. Everything on this site is on the two pages below.</p>
+  <div class="cta-row">
+    <a class="btn primary" href="/">Technical writing</a>
+    <a class="btn ghost" href="/photography/">Photo &amp; Video</a>
+  </div>
+</main>
+<script>
+  document.getElementById("request-path").textContent = "GET " + location.pathname;
+</script>
+<script src="/site.js" defer></script>
+</body>
+</html>
