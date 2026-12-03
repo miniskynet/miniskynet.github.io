@@ -31,13 +31,17 @@ The photo page loads photos live from Instagram through the Cloudflare Worker. I
 
 ## Instagram access token
 
-The Worker has no cron trigger, so its Instagram token is probably **not renewed automatically**. Long-lived Instagram tokens last 60 days. To renew it before it expires (the token must be at least 24 hours old and not yet expired):
+The Cloudflare Worker (`desira-instagram-gallery`) reads Instagram through the Facebook Graph API with a **System User token** from Meta Business settings (system user "GalleryAPI", app "Desira Photography Gallery"). The token is stored in the Worker as the secret `INSTAGRAM_ACCESS_TOKEN`, never in this repo.
 
-1. In Cloudflare, open the Worker > **Settings** > **Variables and secrets** and note the name of the token secret. Secrets can't be viewed, so you need the current token from where you saved it, or generate a new one in the Meta developer dashboard (your app > Instagram > API setup > Generate token).
-2. To extend the current token, open this in a browser with your token pasted in:
-   `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=YOUR_TOKEN`
-   It returns a new `access_token` valid for another 60 days.
-3. Back in **Variables and secrets**, edit the token secret, paste the new token, and deploy.
-4. Open the photo page and check the newest Instagram posts appear.
+Since 3 Dec 2026 the token is set to **never expire**, so nothing needs renewing.
 
-If the token does expire, nothing breaks: the backup above takes over, and you can generate a fresh token in the Meta developer dashboard whenever you like.
+- **Check it any time:** open <https://desira-instagram-gallery.desirasenal.workers.dev/api/token-status>. It should show `"valid":true` and `"expires":"never"`. The `"swap"` message ("No Facebook Page linked...") is expected and harmless: it only applies to other kinds of token.
+- **If it ever shows `"valid":false`** (for example the token was revoked or the app's permissions changed):
+  1. Go to business.facebook.com > Settings > Users > **System users** > GalleryAPI > **Generate token**. Don't click "Revoke tokens".
+  2. App: Desira Photography Gallery. Token expiration: **Never**. Permissions: `instagram_basic`, `pages_show_list`, `pages_read_engagement`. Copy the token (it's only shown once).
+  3. In Cloudflare: Worker > Settings > Variables and secrets > `INSTAGRAM_ACCESS_TOKEN` > Rotate, paste the token, deploy.
+  4. Open the status page again.
+
+While the token isn't working, the photo backup above keeps the gallery filled.
+
+The Worker's code is copied in `tools/instagram-worker.js` for reference (deploy changes by pasting into Cloudflare's "Edit code"). It also has a daily cron trigger and a KV binding (`TOKEN_STORE`) that would swap an expiring user token for a non-expiring Page token. With the current System User token they do nothing and can be left as they are.
