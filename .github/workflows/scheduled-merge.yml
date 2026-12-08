@@ -1,0 +1,74 @@
+# One-off: merges the past-tense branch into main on 5 Dec 2026 (Sri Lanka time),
+# so the site switches to past tense without anyone needing to be online.
+#
+# - Runs at 00:00 Sri Lanka time on 5 Dec (18:30 UTC on 4 Dec), then retries every
+#   3 hours on 5 Dec in case GitHub starts the job late or skips it.
+# - Does nothing outside 4-5 Dec 2026, or if the branch is already merged.
+# - To merge by hand at any time: Actions tab > "Scheduled merge: past tense" > Run workflow.
+# - Safe to delete this file after 5 Dec.
+
+name: "Scheduled merge: past tense"
+
+on:
+  schedule:
+    - cron: "30 18 4 12 *"
+    - cron: "0 */3 5 12 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: scheduled-merge
+  cancel-in-progress: false
+
+env:
+  BRANCH: past-tense-after-5dec
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only run in the 2026 window (scheduled runs)
+        id: window
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%Y)" != "2026" ]; then
+            echo "Not 2026, nothing to do."; echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.window.outputs.go == 'true'
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Merge the branch into main
+        id: merge
+        if: steps.window.outputs.go == 'true'
+        run: |
+          git config user.name "Desira Wijesundara"
+          git config user.email "desirasenal@gmail.com"
+          if ! git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            echo "Branch $BRANCH no longer exists, nothing to do."; echo "pushed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git fetch origin "$BRANCH"
+          if git merge-base --is-ancestor "origin/$BRANCH" HEAD; then
+            echo "Already merged, nothing to do."; echo "pushed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git merge --no-ff "origin/$BRANCH" -m "Merge $BRANCH: site and résumé in past tense after leaving Programus (scheduled)"
+          git push origin HEAD:main
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Ask GitHub Pages to rebuild
+        if: steps.merge.outputs.pushed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds"

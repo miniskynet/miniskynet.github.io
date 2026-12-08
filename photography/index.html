@@ -718,7 +718,9 @@
     // Instagram only serves full-size images (1440 px, ~180 KB each). Grid tiles
     // use resized WebP copies from wsrv.nl (an open-source image proxy), and fall
     // back to the original if the proxy is unavailable. The viewer uses originals.
+    // Saved copies on this site (see fallback/) are already resized: use as-is.
     function thumbUrl(url, width) {
+      if (!/^https?:/i.test(url)) return url;
       return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${width}&output=webp&q=78`;
     }
     const TILE_SIZES = "(max-width: 650px) 50vw, (max-width: 1500px) 31vw, 460px";
@@ -1213,17 +1215,32 @@
     const CURATED_UNTIL = new Date("2024-08-25T12:30:00+00:00"); // newest post when curated
 
     // ---------- Load the feed ----------
-    async function loadGallery() {
+    // Photos normally come live from Instagram. If that fails (for example the
+    // Instagram access token has expired), the page falls back to saved copies
+    // of the selected photos in fallback/ so the gallery is never empty.
+    // To refresh the saved copies, see README.md.
+    const FALLBACK_URL = "fallback/gallery.json";
+
+    async function fetchFeedItems() {
       try {
         const response = await fetch(API_URL);
-
-        if (!response.ok) {
-          throw new Error("Gallery request failed.");
-        }
-
+        if (!response.ok) throw new Error("Gallery request failed.");
         const data = await response.json();
+        const items = (data.items || []).filter(item => item.mediaUrl);
+        if (!items.length) throw new Error("Instagram feed is empty.");
+        return items;
+      } catch (error) {
+        console.warn("Photography gallery: Instagram unavailable, using saved copies.", error);
+        const response = await fetch(FALLBACK_URL);
+        if (!response.ok) throw new Error("Saved copies unavailable.");
+        const data = await response.json();
+        return data.items || [];
+      }
+    }
 
-        const images = (data.items || [])
+    async function loadGallery() {
+      try {
+        const images = (await fetchFeedItems())
           .filter(item =>
             item.mediaUrl &&
             (!item.mediaType || item.mediaType === "IMAGE")
@@ -1297,8 +1314,14 @@
 
       } catch (error) {
         console.error("Photography gallery:", error);
-        status.textContent =
-          "The photographs couldn't be loaded. Please try again later.";
+        const link = document.createElement("a");
+        link.href = "https://www.instagram.com/desira_senal/";
+        link.textContent = "Instagram";
+        status.replaceChildren(
+          "The photographs couldn't be loaded right now. You can also see them on ",
+          link,
+          "."
+        );
         count.textContent = "Collection unavailable";
       }
     }
